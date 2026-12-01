@@ -2,7 +2,6 @@
 extern UART_HandleTypeDef huart2;
 extern char temp;
 
-// Biến dùng chung (khai báo extern trong global.h / command_parser.h)
 uint8_t   command_flag = 0;
 uint8_t   buffer_flag  = 0;
 Command_t command_data = CMD_NONE;
@@ -10,7 +9,6 @@ Command_t command_data = CMD_NONE;
 char    raw_buf[MAX_BUFFER_SIZE];
 uint8_t idx_of_buff_raw = 0;
 
-// Biến nội bộ của parser
 static uint8_t read_idx     = 0;
 static state_t parser_state = WAIT_START;
 static uint8_t cmd_len      = 0;
@@ -28,15 +26,15 @@ void command_parser_fsm(){
 
         switch (parser_state) {
         case WAIT_START:
-            if (c == '!') {                 // gặp đầu lệnh
+            if (c == '!') {
                 cmd_len = 0;
                 parser_state = RECEIVING;
             }
-            break;                          // ký tự khác: bỏ qua
+            break;
 
         case RECEIVING:
-            if (c == '#') {                 // gặp cuối lệnh
-                cmd_buf[cmd_len] = '\0';    // thành chuỗi C
+            if (c == '#') {
+                cmd_buf[cmd_len] = '\0';
                 if (strcmp(cmd_buf, "RST") == 0) {
                     command_data = CMD_RST;
                     command_flag = 1;
@@ -45,11 +43,11 @@ void command_parser_fsm(){
                     command_flag = 1;
                 }
                 parser_state = WAIT_START;
-            } else if (c == '!') {          // gõ '!' giữa chừng: bắt đầu lại
+            } else if (c == '!') {
                 cmd_len = 0;
             } else if (cmd_len < MAX_COMMAND_SIZE - 1) {
-                cmd_buf[cmd_len++] = c;     // ghép ký tự
-            } else {                        // quá dài: bỏ lệnh
+                cmd_buf[cmd_len++] = c;
+            } else {
                 parser_state = WAIT_START;
             }
             break;

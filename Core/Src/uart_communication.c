@@ -27,38 +27,37 @@ void uart_communication_fsm(void)
 {
     switch (comm_state) {
 
-    case COMM_IDLE:                          // chờ !RST#
+    case COMM_IDLE:
         if (command_flag) {
             command_flag = 0;
             if (command_data == CMD_RST) {
-                ADC_value  = read_adc();     // chỉ đọc ADC khi có yêu cầu mới
+                ADC_value  = read_adc();
                 comm_state = COMM_SEND_PACKET;
             }
-            // nhận OK lúc đang IDLE thì bỏ qua
         }
         break;
 
-    case COMM_SEND_PACKET:                   // gửi gói, bắt đầu đếm giờ
+    case COMM_SEND_PACKET:
         send_packet();
         send_tick  = HAL_GetTick();
         comm_state = COMM_WAIT_ACK;
         break;
 
-    case COMM_WAIT_ACK:                      // chờ !OK#
+    case COMM_WAIT_ACK:
         if (command_flag) {
             command_flag = 0;
             if (command_data == CMD_OK) {
-                comm_state = COMM_IDLE;      // xong phiên
+                comm_state = COMM_IDLE;
                 break;
             }
             if (command_data == CMD_RST) {
-                ADC_value  = read_adc();     // yêu cầu mới, lấy giá trị mới
+                ADC_value  = read_adc();
                 comm_state = COMM_SEND_PACKET;
                 break;
             }
         }
         if (HAL_GetTick() - send_tick >= ACK_TIMEOUT_MS) {
-            comm_state = COMM_SEND_PACKET;   // hết 3s: gửi lại ADC_value cũ
+            comm_state = COMM_SEND_PACKET;
         }
         break;
 
